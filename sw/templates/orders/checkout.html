@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Checkout &mdash; ShopWave{% endblock %}
+{% block content %}
+<div class="container section-sm">
+  <div class="breadcrumb"><a href="{% url 'store:home' %}">Home</a><span class="bc-sep">/</span><a href="{% url 'cart:detail' %}">Cart</a><span class="bc-sep">/</span><span>Checkout</span></div>
+  <h1 style="font-family:var(--fd);font-size:1.9rem;margin-bottom:28px">Checkout</h1>
+  <form method="post">{% csrf_token %}
+  <div class="co-layout">
+    <div>
+      <div class="co-sec">
+        <div class="co-sec-title"><span class="step-n">1</span> Shipping Information</div>
+        <div class="form-group"><label class="form-label">Full Name *</label>{{ form.full_name }}{% if form.full_name.errors %}<div class="form-error">{{ form.full_name.errors|join:', ' }}</div>{% endif %}</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Email *</label>{{ form.email }}{% if form.email.errors %}<div class="form-error">{{ form.email.errors|join:', ' }}</div>{% endif %}</div>
+          <div class="form-group"><label class="form-label">Phone</label>{{ form.phone }}</div>
+        </div>
+        <div class="form-group"><label class="form-label">Address *</label>{{ form.address }}{% if form.address.errors %}<div class="form-error">{{ form.address.errors|join:', ' }}</div>{% endif %}</div>
+        <div class="form-group"><label class="form-label">Address 2</label>{{ form.address2 }}</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">City *</label>{{ form.city }}</div>
+          <div class="form-group">
+            <label class="form-label">State *</label>
+            {{ form.state }}
+            <datalist id="state-list">
+              <option value="Andhra Pradesh">
+              <option value="Arunachal Pradesh">
+              <option value="Assam">
+              <option value="Bihar">
+              <option value="Chhattisgarh">
+              <option value="Goa">
+              <option value="Gujarat">
+              <option value="Haryana">
+              <option value="Himachal Pradesh">
+              <option value="Jharkhand">
+              <option value="Karnataka">
+              <option value="Kerala">
+              <option value="Madhya Pradesh">
+              <option value="Maharashtra">
+              <option value="Manipur">
+              <option value="Meghalaya">
+              <option value="Mizoram">
+              <option value="Nagaland">
+              <option value="Odisha">
+              <option value="Punjab">
+              <option value="Rajasthan">
+              <option value="Sikkim">
+              <option value="Tamil Nadu">
+              <option value="Telangana">
+              <option value="Tripura">
+              <option value="Uttar Pradesh">
+              <option value="Uttarakhand">
+              <option value="West Bengal">
+              <option value="Delhi">
+            </datalist>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">ZIP Code *</label>{{ form.zip_code }}</div>
+          <div class="form-group"><label class="form-label">Country *</label>{{ form.country }}</div>
+        </div>
+        <div class="form-group"><label class="form-label">Order Notes</label>{{ form.notes }}</div>
+      </div>
+      <div class="co-sec">
+        <div class="co-sec-title"><span class="step-n">2</span> Payment Method</div>
+        <div class="pay-opts">
+          {% for choice in form.payment_method %}
+          <label class="pay-opt" data-method="{{ choice.data.value }}">
+            {{ choice.tag }}
+            <span class="pay-label">{{ choice.choice_label }}</span>
+            {% if choice.data.value == 'card' %}<span style="margin-left:auto;font-size:20px">&#128179;</span>{% endif %}
+            {% if choice.data.value == 'upi' %}<span style="margin-left:auto;font-size:20px">&#128241;</span>{% endif %}
+            {% if choice.data.value == 'netbanking' %}<span style="margin-left:auto;font-size:20px">&#127974;</span>{% endif %}
+          </label>
+          {% endfor %}
+        </div>
+
+        <div id="card-details" class="payment-details" style="display:none;margin-top:20px;padding:24px;background:#f9f9f9;border-radius:12px;border:1.5px solid var(--sand)">
+          <div style="font-weight:700;margin-bottom:20px;color:var(--espresso);display:flex;align-items:center;gap:10px">
+            <span style="font-size:24px">&#128179;</span> Card Information
+          </div>
+          <div class="form-group">
+            <label class="form-label">Name on Card</label>
+            {{ form.card_name }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Card Number</label>
+            {{ form.card_number }}
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Expiry (MM/YY)</label>
+              {{ form.card_expiry }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">CVV</label>
+              {{ form.card_cvv }}
+            </div>
+          </div>
+        </div>
+
+        <div id="upi-details" class="payment-details" style="display:none;margin-top:20px;text-align:center;padding:20px;background:#f9f9f9;border-radius:12px;border:1px dashed var(--tan)">
+          <div style="font-weight:600;margin-bottom:15px">Scan QR to Pay ₹{{ total|intcomma }}</div>
+          <div id="qr-container" style="width:180px;height:180px;background:#fff;margin:0 auto 15px;padding:10px;border:1px solid #eee;display:flex;align-items:center;justify-content:center;position:relative">
+            <!-- Simulated QR Code -->
+            <div id="qr-code" style="width:100%;height:100%;background:repeating-conic-gradient(#000 0% 25%, #fff 0% 50%) 50% / 20px 20px;"></div>
+            <div id="payment-failed-overlay" style="display:none;position:absolute;inset:0;background:rgba(255,255,255,0.9);flex-direction:column;align-items:center;justify-content:center;color:var(--red);font-weight:700">
+                <span style="font-size:30px">✕</span>
+                <span>FAILED</span>
+            </div>
+          </div>
+          <div id="timer-box" style="margin-bottom:10px;font-family:monospace;font-size:1.1rem;color:var(--red);font-weight:700">
+            Time Remaining: <span id="payment-timer">01:00</span>
+          </div>
+          <p id="payment-msg" style="font-size:0.8rem;color:var(--bronze)">Transaction ID will be verified automatically after payment.</p>
+          <button type="submit" id="upi-confirm-btn" class="btn btn-gold btn-full" style="margin-top:15px">I Have Paid - Place Order</button>
+          <button type="button" id="retry-payment" class="btn btn-ghost btn-sm" style="display:none;margin-top:10px">Retry Payment</button>
+        </div>
+
+        <div id="netbanking-details" class="payment-details" style="display:none;margin-top:20px;padding:24px;background:#f9f9f9;border-radius:12px;border:1.5px solid var(--sand)">
+          <div style="font-weight:700;margin-bottom:20px;color:var(--espresso);display:flex;align-items:center;gap:10px">
+            <span style="font-size:24px">&#127974;</span> Select Bank
+          </div>
+          <div class="form-group">
+            <label class="form-label">Available Banks</label>
+            {{ form.bank_name }}
+          </div>
+          <p style="font-size:0.8rem;color:var(--bronze);margin-top:10px">You will be redirected to your bank's website to complete the transaction.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="order-sum">
+        <div class="os-title">Order Summary</div>
+        {% for item in cart %}
+        <div class="os-row"><span style="flex:1">{{ item.product.name }} &times;{{ item.qty }}</span><span>₹{{ item.total|intcomma }}</span></div>
+        {% endfor %}
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:10px 0">
+        <div class="os-row"><span>Subtotal</span><span>₹{{ subtotal|intcomma }}</span></div>
+        {% if discount > 0 %}<div class="os-row" style="color:var(--gold)"><span>Discount</span><span>-₹{{ discount|intcomma }}</span></div>{% endif %}
+        <div class="os-row"><span>Shipping</span><span>{% if shipping == 0 %}Free{% else %}₹{{ shipping|intcomma }}{% endif %}</span></div>
+        <div class="os-row"><span>Tax</span><span>₹{{ tax|intcomma }}</span></div>
+        <div class="os-total"><span>Total</span><span>₹{{ total|intcomma }}</span></div>
+        <button type="submit" id="place-order-btn" class="btn btn-gold btn-full btn-lg" style="margin-top:20px">Place Order &rarr;</button>
+        <div style="text-align:center;margin-top:12px;font-size:.72rem;color:rgba(250,247,242,.35)">&#128274; Your information is secure</div>
+      </div>
+    </div>
+  </div>
+  </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const payOpts = document.querySelectorAll('input[name="payment_method"]');
+    const upiDetails = document.getElementById('upi-details');
+    const cardDetails = document.getElementById('card-details');
+    const netbankingDetails = document.getElementById('netbanking-details');
+    const placeBtn = document.getElementById('place-order-btn');
+    const upiConfirmBtn = document.getElementById('upi-confirm-btn');
+    const timerDisplay = document.getElementById('payment-timer');
+    const failedOverlay = document.getElementById('payment-failed-overlay');
+    const paymentMsg = document.getElementById('payment-msg');
+    const retryBtn = document.getElementById('retry-payment');
+    
+    let timerInterval = null;
+    const LIMIT = 60; // 1 minute
+
+    // Card Input Formatting
+    const cardNumInput = document.querySelector('input[name="card_number"]');
+    const cardExpInput = document.querySelector('input[name="card_expiry"]');
+    
+    if (cardNumInput) {
+        cardNumInput.addEventListener('input', function(e) {
+            let v = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            let matches = v.match(/\d{4,16}/g);
+            let match = matches && matches[0] || '';
+            let parts = [];
+            for (let i=0, len=match.length; i<len; i+=4) {
+                parts.push(match.substring(i, i+4));
+            }
+            if (parts.length) {
+                e.target.value = parts.join(' ');
+            } else {
+                e.target.value = v;
+            }
+        });
+    }
+
+    if (cardExpInput) {
+        cardExpInput.addEventListener('input', function(e) {
+            let v = e.target.value.replace(/\D/g, '');
+            if (v.length > 2) {
+                e.target.value = v.substring(0,2) + '/' + v.substring(2,4);
+            } else {
+                e.target.value = v;
+            }
+        });
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        let timeLeft = LIMIT;
+        failedOverlay.style.display = 'none';
+        retryBtn.style.display = 'none';
+        upiConfirmBtn.style.display = 'block';
+        upiConfirmBtn.disabled = false;
+        paymentMsg.textContent = 'Transaction ID will be verified automatically after payment.';
+        
+        updateTimerDisplay(timeLeft);
+        
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay(timeLeft);
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                paymentFailed();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay(seconds) {
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        timerDisplay.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function paymentFailed() {
+        failedOverlay.style.display = 'flex';
+        upiConfirmBtn.disabled = true;
+        upiConfirmBtn.style.display = 'none';
+        paymentMsg.textContent = 'Payment timed out. Please try again.';
+        retryBtn.style.display = 'inline-block';
+    }
+
+    function togglePaymentDetails() {
+        const selected = document.querySelector('input[name="payment_method"]:checked')?.value;
+        upiDetails.style.display = selected === 'upi' ? 'block' : 'none';
+        cardDetails.style.display = selected === 'card' ? 'block' : 'none';
+        netbankingDetails.style.display = selected === 'netbanking' ? 'block' : 'none';
+        
+        if (selected === 'upi') {
+            placeBtn.parentElement.style.display = 'none'; // Hide summary place button
+            startTimer();
+        } else {
+            clearInterval(timerInterval);
+            placeBtn.parentElement.style.display = 'block'; // Show summary place button
+            if (selected === 'card') {
+                placeBtn.textContent = 'Pay & Place Order →';
+            } else if (selected === 'netbanking') {
+                placeBtn.textContent = 'Proceed to Bank →';
+            } else {
+                placeBtn.textContent = 'Place Order →';
+            }
+            placeBtn.disabled = false;
+        }
+    }
+
+    payOpts.forEach(opt => opt.addEventListener('change', togglePaymentDetails));
+    retryBtn.addEventListener('click', startTimer);
+    togglePaymentDetails();
+
+    // Country/State logic
+    const countrySel = document.querySelector('select[name="country"]');
+    const stateInp = document.querySelector('input[name="state"]');
+    const stateList = document.getElementById('state-list');
+    
+    countrySel.addEventListener('change', function() {
+        if (this.value === 'India') {
+            stateInp.setAttribute('list', 'state-list');
+            stateInp.placeholder = 'Select or type state';
+        } else {
+            stateInp.removeAttribute('list');
+            stateInp.placeholder = 'Enter state/region';
+        }
+    });
+});
+</script>
+{% endblock %}

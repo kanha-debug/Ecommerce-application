@@ -1,0 +1,14 @@
+<div class="acc-sidebar" style="background:var(--espresso);padding:12px;border-radius:var(--rl);box-shadow:var(--sh2)">
+  <div style="padding:16px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.08)">
+    <div style="color:var(--gold);font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:4px">Account Menu</div>
+    <div style="color:var(--cream);font-weight:600;font-size:.85rem">{{ user.first_name }}</div>
+  </div>
+  <a href="{% url 'accounts:dashboard' %}" class="acc-nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" style="margin-bottom:4px">&#128202; Dashboard</a>
+  <a href="{% url 'accounts:orders' %}" class="acc-nav-link {% if request.resolver_match.url_name == 'orders' %}active{% endif %}" style="margin-bottom:4px">&#128220; Orders</a>
+  <a href="{% url 'store:wishlist' %}" class="acc-nav-link" style="margin-bottom:4px">&#9825; Wishlist</a>
+  <a href="{% url 'accounts:profile' %}" class="acc-nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" style="margin-bottom:4px">&#128100; Profile</a>
+  <a href="{% url 'accounts:addresses' %}" class="acc-nav-link {% if request.resolver_match.url_name == 'addresses' %}active{% endif %}" style="margin-bottom:4px">&#127968; Addresses</a>
+  <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08)">
+    <a href="{% url 'accounts:logout' %}" class="acc-nav-link" style="color:var(--red);opacity:1">&#128682; Sign Out</a>
+  </div>
+</div>

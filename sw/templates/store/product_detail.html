@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ product.name }} &mdash; ShopWave{% endblock %}
+{% block content %}
+<div class="container section-sm">
+  <div class="breadcrumb"><a href="{% url 'store:home' %}">Home</a><span class="bc-sep">/</span><a href="{% url 'store:product_list' %}">Shop</a><span class="bc-sep">/</span>{% if product.category %}<a href="{% url 'store:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a><span class="bc-sep">/</span>{% endif %}<span>{{ product.name }}</span></div>
+  <div class="pd-grid">
+    <div class="pd-gallery" data-aos="fade-right">
+      <div class="gallery-main"><img id="gallery-main-img" src="{{ product.image_url }}" alt="{{ product.name }}"></div>
+      {% if product.image2 or product.image3 %}
+      <div class="gallery-thumbs">
+        <div class="g-thumb active" data-src="{{ product.image_url }}"><img src="{{ product.image_url }}" alt="1"></div>
+        {% if product.image2 %}<div class="g-thumb" data-src="{{ product.image2.url }}"><img src="{{ product.image2.url }}" alt="2"></div>{% endif %}
+        {% if product.image3 %}<div class="g-thumb" data-src="{{ product.image3.url }}"><img src="{{ product.image3.url }}" alt="3"></div>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="pd-info" data-aos="fade-left" data-aos-delay="200">
+      {% if product.category %}<div class="pd-cat">{{ product.category.name }}</div>{% endif %}
+      <h1 class="pd-title">{{ product.name }}</h1>
+      {% if product.review_count > 0 %}
+      <div class="pc-rating" style="margin-bottom:14px">
+        <span class="stars" style="font-size:15px">{% for i in "12345" %}{% if forloop.counter <= product.avg_rating %}&#9733;{% else %}&#9734;{% endif %}{% endfor %}</span>
+        <span style="font-size:.82rem;color:var(--bronze)">{{ product.avg_rating }}/5 &bull; {{ product.review_count }} review{{ product.review_count|pluralize }}</span>
+      </div>
+      {% endif %}
+      <div class="pd-price"><span class="price-now">₹{{ product.price|intcomma }}</span>{% if product.original_price %}<span class="price-was">₹{{ product.original_price|intcomma }}</span><span class="price-off">Save {{ product.discount_pct }}%</span>{% endif %}</div>
+      <p class="pd-desc">{{ product.description }}</p>
+      {% if product.in_stock %}<div style="font-size:.82rem;color:var(--green);margin-bottom:18px">&#10003; In Stock ({{ product.stock }} available)</div>
+      {% else %}<div style="font-size:.82rem;color:var(--red);margin-bottom:18px">&#10007; Out of Stock</div>{% endif %}
+      {% if product.in_stock %}
+      <form method="post" action="{% url 'cart:add' product.pk %}">{% csrf_token %}
+        <div class="qty-wrap">
+          <button type="button" class="qty-btn" data-action="minus">&#8722;</button>
+          <input type="number" name="quantity" class="qty-inp" value="1" min="1" max="{{ product.stock }}" data-max="{{ product.stock }}">
+          <button type="button" class="qty-btn" data-action="plus">+</button>
+        </div>
+        <div class="pd-actions">
+          <button type="submit" class="btn btn-dark btn-lg" style="flex:1">Add to Cart</button>
+          <button type="submit" formaction="{% url 'cart:buy_now' product.pk %}" class="btn btn-gold btn-lg" style="flex:1">Buy Now</button>
+          {% if user.is_authenticated %}<button type="button" class="btn btn-ghost btn-lg wish-btn {% if product.id in wishlist_ids %}active{% endif %}" data-pid="{{ product.id }}" style="padding:0;width:52px;justify-content:center"><span>{% if product.id in wishlist_ids %}&#9829;{% else %}&#9825;{% endif %}</span></button>{% endif %}
+        </div>
+      </form>
+      {% else %}<button class="btn btn-ghost btn-full btn-lg" disabled>Out of Stock</button>{% endif %}
+      <div class="pd-meta">
+        <div class="pd-meta-row"><span class="pd-meta-key">SKU</span><span>{{ product.sku }}</span></div>
+        {% if product.category %}<div class="pd-meta-row"><span class="pd-meta-key">Category</span><a href="{% url 'store:product_list' %}?category={{ product.category.slug }}" style="color:var(--bronze)">{{ product.category.name }}</a></div>{% endif %}
+        <div class="pd-meta-row"><span class="pd-meta-key">Status</span><span>{% if product.in_stock %}In Stock{% else %}Out of Stock{% endif %}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:72px" data-aos="fade-up">
+    <div class="sec-hdr"><div class="sec-hdr-l"><div class="sec-sub">Customer Feedback</div><h2 class="sec-title">Reviews{% if reviews %} ({{ reviews.count }}){% endif %}</h2></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start">
+      <div data-aos="fade-right">
+        {% if reviews %}{% for r in reviews %}
+        <div class="review-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+          <div class="rv-hdr">
+            <div><div class="rv-name">{{ r.user.full_name|default:r.user.email }}</div><div class="rv-date">{{ r.created_at|date:"M d, Y" }}</div></div>
+            <div class="stars">{% for i in "12345" %}{% if forloop.counter <= r.rating %}&#9733;{% else %}&#9734;{% endif %}{% endfor %}</div>
+          </div>
+          {% if r.title %}<div class="rv-title">{{ r.title }}</div>{% endif %}
+          <div class="rv-body">{{ r.body }}</div>
+        </div>
+        {% endfor %}{% else %}
+        <div class="empty" style="padding:40px 20px"><div class="empty-icon">&#9733;</div><p class="empty-desc">No reviews yet. Be the first!</p></div>
+        {% endif %}
+      </div>
+      <div data-aos="fade-left">
+        {% if user.is_authenticated %}
+          {% if not user_review %}
+          <div class="co-sec">
+            <div class="co-sec-title"><span class="step-n">&#9998;</span> Write a Review</div>
+            <form method="post">{% csrf_token %}
+              <div class="form-group">
+                <div class="filter-ttl">Your Rating</div>
+                <div class="star-inp">{% for i in "54321" %}<input type="radio" name="rating" id="star-{{ i }}" value="{{ i }}" {% if i == '5' %}checked{% endif %}><label for="star-{{ i }}">&#9733;</label>{% endfor %}</div>
+              </div>
+              <div class="form-group"><label class="form-label">Title (optional)</label><input type="text" name="title" class="form-input" placeholder="Sum it up"></div>
+              <div class="form-group"><label class="form-label">Review *</label><textarea name="body" class="form-input" rows="5" required placeholder="Share your experience..."></textarea></div>
+              <button type="submit" class="btn btn-dark btn-full">Submit Review</button>
+            </form>
+          </div>
+          {% else %}
+          <div class="co-sec" style="text-align:center"><div style="font-size:32px;margin-bottom:10px">&#10003;</div><div style="font-weight:600">You reviewed this product</div><div class="stars" style="margin-top:6px;font-size:18px">{% for i in "12345" %}{% if forloop.counter <= user_review.rating %}&#9733;{% else %}&#9734;{% endif %}{% endfor %}</div></div>
+          {% endif %}
+        {% else %}
+        <div class="co-sec" style="text-align:center"><div style="font-size:44px;margin-bottom:14px">&#9733;</div><h3 style="margin-bottom:6px">Share Your Experience</h3><p style="color:var(--bronze);margin-bottom:20px">Sign in to leave a review</p><a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-dark btn-full">Sign In to Review</a></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if related %}
+  <div style="margin-top:72px" data-aos="fade-up">
+    <div class="sec-hdr"><div class="sec-hdr-l"><div class="sec-sub">You may also like</div><h2 class="sec-title">Related Products</h2></div></div>
+    <div class="products-grid">
+      {% for product in related %}
+      <div data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+        {% include 'partials/product_card.html' %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

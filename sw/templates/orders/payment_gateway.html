@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Secure Payment Gateway &mdash; ShopWave{% endblock %}
+{% block content %}
+<div class="container section" style="max-width:600px">
+    <div id="payment-processing" style="text-align:center;padding:60px 0">
+        <div class="spinner" style="width:80px;height:80px;border:8px solid var(--sand);border-top:8px solid var(--gold);border-radius:50%;margin:0 auto 30px;animation:spin 1s linear infinite"></div>
+        <h2 style="font-family:var(--fd);font-size:2rem;margin-bottom:15px">Processing Payment...</h2>
+        <p style="color:var(--bronze)">Please do not refresh the page or click the back button.</p>
+        <p style="font-size:0.9rem;margin-top:20px;opacity:0.6">Communicating with <strong>{% if order.payment_method == 'card' %}Card Issuer{% else %}{{ order.bank_name|default:'Bank' }}{% endif %}</strong></p>
+    </div>
+
+    <div id="payment-actions" style="display:none;background:#fff;padding:40px;border-radius:20px;box-shadow:var(--sh3);text-align:center">
+        <div style="margin-bottom:30px">
+            <div style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--bronze)">Payment Amount</div>
+            <div style="font-size:2.5rem;font-weight:800;font-family:var(--fd)">₹{{ order.total|intcomma }}</div>
+            <div style="font-size:0.9rem;margin-top:5px;opacity:0.7">Order ID: #{{ order.order_number }}</div>
+        </div>
+
+        <div style="background:var(--warm);padding:20px;border-radius:12px;margin-bottom:30px;border:1px solid var(--sand)">
+            <p style="font-size:0.95rem;font-weight:600">This is a simulated payment gateway.</p>
+            <p style="font-size:0.85rem;color:var(--bronze);margin-top:5px">Select an action to continue your order workflow.</p>
+        </div>
+
+        <form method="post" id="gateway-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" id="gateway-action" value="success">
+            <div style="display:grid;gap:15px">
+                <button type="button" onclick="submitPayment('success')" class="btn btn-gold btn-full btn-lg">Complete Secure Payment</button>
+                <button type="button" onclick="submitPayment('cancel')" class="btn btn-ghost btn-full">Cancel Transaction</button>
+            </div>
+        </form>
+        
+        <div style="margin-top:40px;display:flex;justify-content:center;gap:30px;opacity:0.4">
+            <span title="Verified by Visa" style="font-weight:900;font-style:italic;font-size:1.2rem">VISA</span>
+            <span title="Mastercard" style="font-weight:900;font-size:1.2rem">mastercard</span>
+            <span title="PCI DSS Compliant" style="font-weight:700;font-size:0.8rem">PCI DSS</span>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Simulate initial delay to look professional
+    setTimeout(function() {
+        document.getElementById('payment-processing').style.display = 'none';
+        document.getElementById('payment-actions').style.display = 'block';
+    }, 2500);
+});
+
+function submitPayment(status) {
+    const processing = document.getElementById('payment-processing');
+    const actions = document.getElementById('payment-actions');
+    const form = document.getElementById('gateway-form');
+    const actionInput = document.getElementById('gateway-action');
+    
+    actions.style.display = 'none';
+    processing.style.display = 'block';
+    
+    const h2 = processing.querySelector('h2');
+    const p = processing.querySelector('p');
+    
+    if (status === 'success') {
+        h2.textContent = 'Verifying with Bank...';
+        p.textContent = 'Hold on, we are finalizing your secure transaction.';
+    } else {
+        h2.textContent = 'Cancelling Transaction...';
+        p.textContent = 'Reverting changes and returning to shop.';
+    }
+
+    actionInput.value = status;
+    
+    setTimeout(function() {
+        form.submit();
+    }, 2000);
+}
+</script>
+{% endblock %}

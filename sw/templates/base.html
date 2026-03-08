@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}ShopWave{% endblock %}</title>
+{% load static %}
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% block extra_css %}{% endblock %}
+</head>
+<body data-csrf="{{ csrf_token }}">
+<div style="display:none">{% csrf_token %}</div>
+<div class="ann-bar">&#128666; Free shipping over ₹1,000 &nbsp;|&nbsp; Code <strong>WELCOME10</strong> for 10% off your first order</div>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="{% url 'store:home' %}" class="logo">Shop<span>Wave</span></a>
+    <ul class="nav-links">
+      <li><a href="{% url 'store:home' %}">Home</a></li>
+      <li><a href="{% url 'store:product_list' %}">Shop</a></li>
+      <li><a href="{% url 'store:product_list' %}?on_sale=on">Sale</a></li>
+      <li><a href="{% url 'store:about' %}">About</a></li>
+      <li><a href="{% url 'store:contact' %}">Contact</a></li>
+    </ul>
+    <form action="{% url 'store:search' %}" method="get" class="nav-search">
+      <span class="si">&#128269;</span>
+      <input type="text" name="q" placeholder="Search products&hellip;" value="{{ request.GET.q|default:'' }}">
+    </form>
+    <div class="nav-actions">
+      {% if user.is_authenticated %}<a href="{% url 'store:wishlist' %}" class="nav-btn" title="Wishlist">&#9825;</a>{% endif %}
+      <a href="{% url 'cart:detail' %}" class="nav-btn" title="Cart">&#128722;{% if cart_count > 0 %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'accounts:dashboard' %}" class="nav-cta">&#128100; Account</a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="nav-cta">Sign In</a>
+      {% endif %}
+    </div>
+    <button class="mob-btn" aria-label="Menu">&#9776;</button>
+  </div>
+  <div id="mob-menu" style="display:none;background:var(--charcoal);padding:12px 24px;border-top:1px solid rgba(255,255,255,.06)">
+    <ul style="list-style:none;display:flex;flex-direction:column;gap:2px">
+      <li><a href="{% url 'store:home' %}" style="display:block;padding:10px 0;color:var(--cream);border-bottom:1px solid rgba(255,255,255,.06)">Home</a></li>
+      <li><a href="{% url 'store:product_list' %}" style="display:block;padding:10px 0;color:var(--cream);border-bottom:1px solid rgba(255,255,255,.06)">Shop All</a></li>
+      <li><a href="{% url 'cart:detail' %}" style="display:block;padding:10px 0;color:var(--cream);border-bottom:1px solid rgba(255,255,255,.06)">Cart ({{ cart_count }})</a></li>
+      {% if user.is_authenticated %}
+      <li><a href="{% url 'accounts:dashboard' %}" style="display:block;padding:10px 0;color:var(--cream);border-bottom:1px solid rgba(255,255,255,.06)">My Account</a></li>
+      <li><a href="{% url 'accounts:logout' %}" style="display:block;padding:10px 0;color:var(--red)">Sign Out</a></li>
+      {% else %}
+      <li><a href="{% url 'accounts:login' %}" style="display:block;padding:10px 0;color:var(--gold)">Sign In</a></li>
+      {% endif %}
+    </ul>
+  </div>
+</nav>
+{% if messages %}
+<div class="container"><div class="msgs">
+  {% for m in messages %}
+  <div class="alert alert-{{ m.tags|default:'info' }}">
+    {% if m.tags == 'success' %}&#10003;{% elif m.tags == 'error' %}&#10007;{% else %}&#9432;{% endif %}
+    {{ m }}<button class="alert-close">&times;</button>
+  </div>
+  {% endfor %}
+</div></div>
+{% endif %}
+<main>{% block content %}{% endblock %}</main>
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="f-logo">Shop<span>Wave</span></div>
+        <p class="f-desc">Your destination for premium, curated products. Quality you can feel, prices that make sense.</p>
+        <div class="social-links" style="margin-top:20px">
+          <a href="#" class="soc-link">&#128247;</a>
+          <a href="#" class="soc-link">&#128038;</a>
+          <a href="#" class="soc-link">&#128216;</a>
+        </div>
+      </div>
+      <div>
+        <div class="f-hdr">Shop</div>
+        <ul class="f-links">
+          <li><a href="{% url 'store:product_list' %}">All Products</a></li>
+          <li><a href="{% url 'store:product_list' %}?on_sale=on">Sale</a></li>
+          <li><a href="{% url 'store:product_list' %}?in_stock=on">In Stock</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="f-hdr">Help</div>
+        <ul class="f-links">
+          <li><a href="{% url 'store:contact' %}">Contact Us</a></li>
+          <li><a href="#">Shipping Policy</a></li>
+          <li><a href="#">Returns</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="f-hdr">Account</div>
+        <ul class="f-links">
+          {% if user.is_authenticated %}
+          <li><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+          <li><a href="{% url 'accounts:orders' %}">My Orders</a></li>
+          <li><a href="{% url 'store:wishlist' %}">Wishlist</a></li>
+          <li><a href="{% url 'accounts:logout' %}">Sign Out</a></li>
+          {% else %}
+          <li><a href="{% url 'accounts:login' %}">Sign In</a></li>
+          <li><a href="{% url 'accounts:register' %}">Register</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  
+  
+  
+  
+  
+  
+</footer>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script src="{% static 'js/app.js' %}"></script>
+<script>
+  AOS.init({
+    duration: 800,
+    once: true,
+    easing: 'ease-out-quad'
+  });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

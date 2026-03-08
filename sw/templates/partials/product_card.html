@@ -1,0 +1,54 @@
+{% load static humanize %}
+<div class="product-card {% if horizontal %}horizontal{% endif %}">
+  <div class="pc-img">
+    <a href="{% url 'store:product_detail' product.slug %}">
+      <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+    </a>
+    <div class="pc-badges">
+      {% if product.discount_pct > 0 %}<span class="badge badge-sale">-{{ product.discount_pct }}%</span>{% endif %}
+      {% if product.is_new %}<span class="badge badge-new">New</span>{% endif %}
+      {% if product.is_bestseller %}<span class="badge badge-bestseller">Bestseller</span>{% endif %}
+      {% if not product.in_stock %}<span class="badge badge-out">Sold Out</span>{% endif %}
+    </div>
+    {% if user.is_authenticated %}
+    <button class="pc-wish wish-btn {% if product.id in wishlist_ids %}active{% endif %}" data-pid="{{ product.id }}">
+      <span>{% if product.id in wishlist_ids %}&#9829;{% else %}&#9825;{% endif %}</span>
+    </button>
+    {% endif %}
+  </div>
+  <div class="pc-body">
+    {% if product.category %}<div class="pc-cat">{{ product.category.name }}</div>{% endif %}
+    <h3 class="pc-name"><a href="{% url 'store:product_detail' product.slug %}">{{ product.name }}</a></h3>
+    
+    <div class="pc-rating-row">
+      {% if product.review_count > 0 %}
+      <div class="pc-rating">
+        <span class="stars">{% for i in "12345" %}{% if forloop.counter <= product.avg_rating %}&#9733;{% else %}&#9734;{% endif %}{% endfor %}</span>
+        <span class="rc">({{ product.review_count }})</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="pc-price">
+      <span class="price-now">₹{{ product.price|intcomma }}</span>
+      {% if product.original_price %}<span class="price-was">₹{{ product.original_price|intcomma }}</span>{% endif %}
+    </div>
+
+    {% if product.in_stock %}
+    <div class="pc-actions-bottom">
+      <button class="pc-action-btn pc-qadd" data-pid="{{ product.id }}" title="Add to Cart">
+        <span>&#128722;</span> Add
+      </button>
+      <form method="post" action="{% url 'cart:buy_now' product.pk %}" style="flex:1">
+        {% csrf_token %}
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="pc-action-btn pc-buy">Buy Now</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="pc-actions-bottom">
+      <button class="pc-action-btn pc-out" disabled>Out of Stock</button>
+    </div>
+    {% endif %}
+  </div>
+</div>

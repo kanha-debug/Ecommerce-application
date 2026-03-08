@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Addresses &mdash; ShopWave{% endblock %}
+{% block content %}
+<div class="container section-sm">
+  <div class="acc-layout">
+    <aside>{% include 'accounts/sidebar.html' %}</aside>
+    <div>
+      <div class="acc-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <h2 class="acc-card-title" style="margin-bottom:0">Saved Addresses</h2>
+          <a href="{% url 'accounts:address_add' %}" class="btn btn-dark btn-sm">+ Add Address</a>
+        </div>
+        {% if addresses %}
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px">
+          {% for addr in addresses %}
+          <div style="border:1.5px solid {% if addr.is_default %}var(--espresso){% else %}var(--sand){% endif %};border-radius:var(--rl);padding:18px;position:relative">
+            {% if addr.is_default %}<span class="badge badge-new" style="position:absolute;top:12px;right:12px;font-size:.6rem">Default</span>{% endif %}
+            <div style="font-weight:600;margin-bottom:6px">{{ addr.full_name }}</div>
+            <div style="font-size:.84rem;color:var(--bronze);line-height:1.8">{{ addr.street }}{% if addr.street2 %}, {{ addr.street2 }}{% endif %}<br>{{ addr.city }}, {{ addr.state }} {{ addr.zip_code }}<br>{{ addr.country }}</div>
+            <form method="post" action="{% url 'accounts:address_delete' addr.pk %}" style="margin-top:12px">
+              {% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm" style="color:var(--red);border-color:rgba(192,57,43,.2)" onclick="return confirm('Remove this address?')">Remove</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty" style="padding:40px 20px"><div class="empty-icon">&#127968;</div><p class="empty-desc">No saved addresses.</p><a href="{% url 'accounts:address_add' %}" class="btn btn-dark">Add Address</a></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

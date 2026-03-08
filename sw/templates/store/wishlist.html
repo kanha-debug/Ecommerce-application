@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Wishlist &mdash; ShopWave{% endblock %}
+{% block content %}
+<div class="container section-sm">
+  <h1 style="font-family:var(--fd);font-size:1.9rem;margin-bottom:28px">My Wishlist</h1>
+  {% if wishlist.products.all %}
+  <div class="products-grid">{% for product in wishlist.products.all %}{% include 'partials/product_card.html' with wishlist_ids=wishlist.products.values_list %}{% endfor %}</div>
+  {% else %}
+  <div class="empty"><div class="empty-icon">&#9825;</div><h3 class="empty-title">Your wishlist is empty</h3><p class="empty-desc">Save products you love!</p><a href="{% url 'store:product_list' %}" class="btn btn-dark">Shop Now</a></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Account Dashboard &mdash; ShopWave{% endblock %}
+{% block content %}
+<div class="container section-sm" data-aos="fade-up">
+  <div class="acc-layout">
+    <aside data-aos="fade-right">{% include 'accounts/sidebar.html' %}</aside>
+    <div data-aos="fade-left">
+      <div class="acc-card">
+        <div style="display:flex;align-items:center;gap:24px;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--sand)">
+          <div style="width:72px;height:72px;background:var(--espresso);color:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700">
+            {{ user.first_name|first|default:user.email|first|upper }}
+          </div>
+          <div>
+            <h2 class="acc-card-title" style="margin-bottom:4px">Welcome back, {{ user.first_name|default:"Valued Member" }}!</h2>
+            <p style="color:var(--bronze);font-size:.9rem">{{ user.email }} &bull; Member since {{ user.date_joined|date:"M Y" }}</p>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:40px">
+          <div class="hover-lift" style="background:var(--warm);border-radius:var(--rl);padding:24px;text-align:center;border:1px solid var(--sand);box-shadow:var(--sh)">
+            <div style="font-size:32px;margin-bottom:8px">&#128221;</div>
+            <div style="font-size:1.5rem;font-weight:800;font-family:var(--fd);margin-bottom:4px">{{ order_count }}</div>
+            <div style="font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--bronze)">Total Orders</div>
+          </div>
+          <div class="hover-lift" style="background:var(--warm);border-radius:var(--rl);padding:24px;text-align:center;border:1px solid var(--sand);box-shadow:var(--sh)">
+            <div style="font-size:32px;margin-bottom:8px">&#9825;</div>
+            <div style="font-size:1.5rem;font-weight:800;font-family:var(--fd);margin-bottom:4px">{{ wishlist_count }}</div>
+            <div style="font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--bronze)">Wishlist Items</div>
+          </div>
+          <div class="hover-lift" style="background:var(--warm);border-radius:var(--rl);padding:24px;text-align:center;border:1px solid var(--sand);box-shadow:var(--sh)">
+            <div style="font-size:32px;margin-bottom:8px">&#127968;</div>
+            <div style="font-size:1.5rem;font-weight:800;font-family:var(--fd);margin-bottom:4px">{{ address_count }}</div>
+            <div style="font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--bronze)">Saved Addresses</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <h3 style="font-family:var(--fd);font-size:1.3rem">Recent Activity</h3>
+          <a href="{% url 'accounts:orders' %}" style="font-size:.84rem;color:var(--bronze);font-weight:600">View All Orders &rarr;</a>
+        </div>
+        
+        {% if recent_orders %}
+        <div class="cart-table">
+          {% for o in recent_orders %}
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--sand);background:white">
+            <div style="display:flex;align-items:center;gap:16px">
+              <div style="width:40px;height:40px;background:var(--cream);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:18px">&#128230;</div>
+              <div><div style="font-weight:700;font-size:.9rem">{{ o.order_number }}</div><div style="font-size:.78rem;color:var(--tan)">{{ o.created_at|date:"M d, Y" }}</div></div>
+            </div>
+            <span class="status-badge st-{{ o.status }}" style="padding:4px 12px">{{ o.get_status_display }}</span>
+            <div style="font-family:var(--fd);font-weight:700;font-size:1.1rem;color:var(--espresso)">₹{{ o.total|intcomma }}</div>
+            <a href="{% url 'orders:detail' o.order_number %}" class="btn btn-dark btn-sm" style="border-radius:8px">Details</a>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align:center;padding:48px;background:var(--warm);border-radius:var(--rl);border:1px dashed var(--tan)">
+          <div style="font-size:40px;margin-bottom:12px;opacity:.3">&#128220;</div>
+          <p style="color:var(--bronze)">No orders found yet. <a href="{% url 'store:product_list' %}" style="color:var(--gold);font-weight:600">Start shopping</a></p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

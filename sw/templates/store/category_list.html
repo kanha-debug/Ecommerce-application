@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}All Categories &mdash; ShopWave{% endblock %}
+{% block content %}
+<div class="container section">
+    <div class="sec-hdr">
+        <div class="sec-hdr-l">
+            <div class="sec-sub">Discover</div>
+            <h1 class="sec-title" style="font-size:2.5rem">Shop Categories</h1>
+        </div>
+    </div>
+
+    <div class="cats-grid">
+        {% for cat in categories %}
+        <a href="{% url 'store:product_list' %}?category={{ cat.slug }}" class="cat-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+            <img src="{{ cat.image_url }}" alt="{{ cat.name }}" loading="lazy">
+            <div class="cat-overlay">
+                <div class="cat-meta">
+                    <div class="cat-name">{{ cat.name }}</div>
+                    <div class="cat-count">{{ cat.products.count }} items</div>
+                </div>
+                <div class="cat-explore">Explore &rarr;</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

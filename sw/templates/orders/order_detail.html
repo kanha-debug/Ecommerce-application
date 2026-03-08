@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Order {{ order.order_number }} &mdash; ShopWave{% endblock %}
+{% block content %}
+<div class="container section-sm">
+  <div class="breadcrumb"><a href="{% url 'store:home' %}">Home</a><span class="bc-sep">/</span><a href="{% url 'accounts:orders' %}">Orders</a><span class="bc-sep">/</span><span>{{ order.order_number }}</span></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
+    <h1 style="font-family:var(--fd);font-size:1.9rem">Order {{ order.order_number }}</h1>
+    <span class="status-badge st-{{ order.status }}">{{ order.get_status_display }}</span>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start">
+    <div>
+      <div class="acc-card" style="margin-bottom:20px">
+        <div class="acc-card-title">Items</div>
+        {% for item in order.items.all %}
+        <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--sand)">
+          <div><div style="font-weight:600;font-size:.9rem">{{ item.name }}</div><div style="font-size:.75rem;color:var(--tan)">SKU: {{ item.sku }} &bull; Qty: {{ item.quantity }}</div></div>
+          <div style="font-family:var(--fd);font-weight:700">₹{{ item.line_total|intcomma }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="acc-card">
+        <div class="acc-card-title">Shipping Address</div>
+        <p style="color:var(--bronze);line-height:1.9;font-size:.9rem">{{ order.full_name }}<br>{{ order.address }}{% if order.address2 %}, {{ order.address2 }}{% endif %}<br>{{ order.city }}, {{ order.state }} {{ order.zip_code }}<br>{{ order.country }}</p>
+      </div>
+    </div>
+    <div class="order-sum">
+      <div class="os-title">Summary</div>
+      <div class="os-row"><span>Subtotal</span><span>₹{{ order.subtotal|intcomma }}</span></div>
+      {% if order.discount > 0 %}<div class="os-row" style="color:var(--gold)"><span>Discount</span><span>-₹{{ order.discount|intcomma }}</span></div>{% endif %}
+      <div class="os-row"><span>Shipping</span><span>{% if order.shipping_cost == 0 %}Free{% else %}₹{{ order.shipping_cost|intcomma }}{% endif %}</span></div>
+      <div class="os-row"><span>Tax</span><span>₹{{ order.tax|intcomma }}</span></div>
+      <div class="os-total"><span>Total</span><span>₹{{ order.total|intcomma }}</span></div>
+      {% if order.status in 'pending confirmed' and user.is_authenticated %}
+      <form method="post" action="{% url 'orders:cancel' order.order_number %}" style="margin-top:16px">
+        {% csrf_token %}<button type="submit" class="btn btn-ghost btn-full btn-sm" style="color:var(--red);border-color:rgba(192,57,43,.3)" onclick="return confirm('Cancel this order?')">Cancel Order</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}My Orders &mdash; ShopWave{% endblock %}
+{% block content %}
+<div class="container section-sm">
+  <div class="acc-layout">
+    <aside>{% include 'accounts/sidebar.html' %}</aside>
+    <div>
+      <div class="acc-card">
+        <h2 class="acc-card-title">My Orders</h2>
+        {% if orders %}
+        {% for o in orders %}
+        <div style="padding:16px 0;border-bottom:1px solid var(--sand)">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <div><div style="font-weight:700;font-family:var(--fd)">{{ o.order_number }}</div><div style="font-size:.75rem;color:var(--tan);margin-top:2px">{{ o.created_at|date:"M d, Y" }} &bull; {{ o.items.count }} item{{ o.items.count|pluralize }}</div></div>
+            <span class="status-badge st-{{ o.status }}">{{ o.get_status_display }}</span>
+            <div style="font-family:var(--fd);font-weight:700;font-size:1.05rem">₹{{ o.total|intcomma }}</div>
+            <a href="{% url 'orders:detail' o.order_number %}" class="btn btn-ghost btn-sm">View Details</a>
+          </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty" style="padding:48px 20px"><div class="empty-icon">&#128220;</div><h3 class="empty-title">No orders yet</h3><p class="empty-desc">Looks like you haven't placed any orders.</p><a href="{% url 'store:product_list' %}" class="btn btn-dark">Start Shopping</a></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
